@@ -1,855 +1,158 @@
-
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="theme-color" content="#0c1020">
-<title>Tayyab Text Studio - Animated Name Maker</title>
-
-<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
-<script src="https://unpkg.com/@ffmpeg/ffmpeg@0.11.6/dist/ffmpeg.min.js"></script>
-
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#0b0d13">
+<title>MotionLab — Text Animation Studio</title>
 <style>
-* {
-  box-sizing: border-box;
-}
-
-body {
-  margin: 0;
-  min-height: 100vh;
-  background: #0c1020;
-  color: #f5f7ff;
-  font-family: Arial, sans-serif;
-}
-
-.shell {
-  max-width: 1400px;
-  margin: auto;
-  padding: 25px;
-}
-
-.top {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  margin-bottom: 30px;
-}
-
-.logo {
-  width: 48px;
-  height: 48px;
-  display: grid;
-  place-items: center;
-  border-radius: 14px;
-  background: linear-gradient(135deg,#796bff,#e05cb2);
-  font-size: 24px;
-  font-weight: bold;
-}
-
-.brand h1 {
-  font-size: 19px;
-  margin: 0;
-}
-
-.brand p {
-  color: #9ba7c2;
-  font-size: 11px;
-  margin: 4px 0 0;
-}
-
-.intro {
-  margin-bottom: 22px;
-}
-
-.eyebrow {
-  color: #aaa0ff;
-  font-size: 11px;
-  letter-spacing: 2px;
-}
-
-.intro h2 {
-  font-size: clamp(27px,4vw,43px);
-  margin: 9px 0;
-}
-
-.intro p {
-  color: #9ba7c2;
-  font-size: 13px;
-  line-height: 1.7;
-}
-
-.layout {
-  display: grid;
-  grid-template-columns: 320px 1fr;
-  gap: 18px;
-  align-items: start;
-}
-
-.panel {
-  background: #151c30;
-  border: 1px solid #29334d;
-  border-radius: 17px;
-  padding: 19px;
-}
-
-.panel h3 {
-  font-size: 14px;
-  margin-top: 0;
-}
-
-.field {
-  margin-bottom: 16px;
-}
-
-.field label {
-  display: block;
-  color: #b7c2db;
-  font-size: 11px;
-  font-weight: bold;
-  margin-bottom: 8px;
-}
-
-.field input:not([type="range"]):not([type="color"]) {
-  width: 100%;
-  padding: 12px;
-  border: 1px solid #303b58;
-  border-radius: 9px;
-  background: #0d1425;
-  color: white;
-  outline: none;
-}
-
-.field input[type="range"] {
-  width: 100%;
-  accent-color: #8b7cff;
-}
-
-.field input[type="color"] {
-  width: 55px;
-  height: 42px;
-  background: transparent;
-  border: none;
-  cursor: pointer;
-}
-
-.color-row {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-}
-
-.color-row span {
-  color: #9ba7c2;
-  font-size: 11px;
-}
-
-.hint {
-  color: #8491ae;
-  font-size: 10px;
-  margin-top: 6px;
-}
-
-.btn {
-  border: 0;
-  border-radius: 10px;
-  padding: 12px;
-  font-size: 11px;
-  font-weight: bold;
-  cursor: pointer;
-  transition: .2s;
-}
-
-.btn:hover {
-  filter: brightness(1.15);
-  transform: translateY(-1px);
-}
-
-.btn:disabled {
-  opacity: .6;
-  cursor: wait;
-  transform: none;
-}
-
-.primary {
-  color: white;
-  background: linear-gradient(100deg,#7668ff,#b15be9);
-}
-
-.secondary {
-  color: white;
-  background: #25304b;
-  border: 1px solid #34415f;
-}
-
-.full {
-  width: 100%;
-}
-
-.preview-panel {
-  padding: 0;
-  overflow: hidden;
-}
-
-.preview-head {
-  padding: 17px 20px;
-  border-bottom: 1px solid #29334d;
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-}
-
-.preview-head h3 {
-  margin: 0;
-}
-
-.live {
-  color: #77e0bb;
-  font-size: 10px;
-}
-
-.stage {
-  width: 100%;
-  min-height: 330px;
-  display: grid;
-  place-items: center;
-  padding: 25px;
-  overflow: hidden;
-  position: relative;
-  background: #151b31;
-}
-
-.preview-name {
-  position: relative;
-  z-index: 1;
-  max-width: 100%;
-  overflow-wrap: anywhere;
-  text-align: center;
-  font-size: 76px;
-  font-weight: 600;
-  letter-spacing: .025em;
-  line-height: 1.2;
-}
-
-.preview-foot {
-  padding: 12px 20px;
-  border-top: 1px solid #29334d;
-  color: #9ba7c2;
-  font-size: 10px;
-}
-
-.templates-head {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  margin: 22px 0 12px;
-}
-
-.templates-head h3 {
-  font-size: 14px;
-}
-
-.templates-head span {
-  color: #9ba7c2;
-  font-size: 10px;
-}
-
-.templates {
-  display: grid;
-  grid-template-columns: repeat(4,minmax(0,1fr));
-  gap: 10px;
-}
-
-.template {
-  min-height: 80px;
-  padding: 11px;
-  border-radius: 11px;
-  border: 1px solid #29334d;
-  background: #151c30;
-  color: white;
-  text-align: left;
-  cursor: pointer;
-}
-
-.template:hover {
-  border-color: #8b7cff;
-}
-
-.template.active {
-  border-color: #9b8dff;
-  background: #29264b;
-}
-
-.sample {
-  display: block;
-  font-size: 20px;
-  margin-bottom: 8px;
-}
-
-.template small {
-  color: #aab6d0;
-  font-size: 10px;
-}
-
-.export-box {
-  margin-top: 17px;
-  padding: 17px;
-  border: 1px solid #34415f;
-  background: #11192b;
-  border-radius: 12px;
-}
-
-.export-box p {
-  color: #9ba7c2;
-  font-size: 11px;
-  line-height: 1.6;
-}
-
-#exportStatus {
-  color: #a9a0ff;
-  font-size: 11px;
-  text-align: center;
-  margin: 12px 0 0;
-  overflow-wrap: anywhere;
-}
-
-.note {
-  color: #8491ae;
-  font-size: 10px;
-  line-height: 1.6;
-  margin-top: 16px;
-}
-
-@keyframes fade {
-  0%,100% {opacity:.3;transform:translateY(8px)}
-  50% {opacity:1;transform:translateY(0)}
-}
-
-@keyframes typing {
-  0%,100% {clip-path:inset(0 100% 0 0)}
-  50% {clip-path:inset(0 0 0 0)}
-}
-
-@keyframes float {
-  0%,100% {transform:translateY(0)}
-  50% {transform:translateY(-10px)}
-}
-
-@keyframes pulse {
-  0%,100% {transform:scale(1)}
-  50% {transform:scale(1.1)}
-}
-
-@keyframes slide {
-  0%,100% {transform:translateX(-40px);opacity:0}
-  50% {transform:translateX(0);opacity:1}
-}
-
-@keyframes rotate3d {
-  0%,100% {transform:perspective(500px) rotateY(-15deg)}
-  50% {transform:perspective(500px) rotateY(15deg)}
-}
-
-@keyframes wave {
-  0%,100% {transform:translateY(0)}
-  30% {transform:translateY(-13px)}
-  65% {transform:translateY(5px)}
-}
-
-@keyframes flicker {
-  0%,18%,22%,25%,53%,57%,100% {opacity:1}
-  20%,24%,55% {opacity:.3}
-}
-
-@keyframes hue {
-  to {filter:hue-rotate(360deg)}
-}
-
-@keyframes tracking {
-  0%,100% {letter-spacing:-3px}
-  50% {letter-spacing:8px}
-}
-
-@keyframes swing {
-  0%,100% {transform:rotate(-5deg)}
-  50% {transform:rotate(5deg)}
-}
-
-@keyframes blurin {
-  0%,100% {filter:blur(10px);opacity:0}
-  50% {filter:blur(0);opacity:1}
-}
-
-@keyframes outline {
-  0%,100% {-webkit-text-stroke:1px var(--glow);color:transparent}
-  50% {-webkit-text-stroke:1px var(--glow);color:var(--glow)}
-}
-
-@keyframes zoom {
-  0%,100% {transform:scale(.8);opacity:.6}
-  50% {transform:scale(1.15);opacity:1}
-}
-
-@keyframes shimmer {
-  0%,100% {filter:brightness(.8)}
-  50% {filter:brightness(1.8)}
-}
-
-@keyframes heartbeat {
-  0%,100% {transform:scale(1)}
-  15%,45% {transform:scale(1.1)}
-}
-
-@keyframes flip {
-  0%,100% {transform:perspective(500px) rotateX(0)}
-  50% {transform:perspective(500px) rotateX(360deg)}
-}
-
-@keyframes rise {
-  0%,100% {transform:translateY(25px);opacity:0}
-  50% {transform:translateY(0);opacity:1}
-}
-
-@keyframes glow {
-  from {filter:drop-shadow(0 0 2px var(--glow))}
-  to {filter:drop-shadow(0 0 18px var(--glow))}
-}
-
-@keyframes rainbow {
-  to {filter:hue-rotate(360deg)}
-}
-
-@media(max-width:950px) {
-  .templates {grid-template-columns:repeat(3,minmax(0,1fr))}
-}
-
-@media(max-width:720px) {
-  .shell {padding:16px}
-  .layout {grid-template-columns:1fr}
-  .stage {min-height:260px}
-}
-
-@media(max-width:430px) {
-  .templates {grid-template-columns:repeat(2,minmax(0,1fr))}
-  .stage {min-height:220px}
-}
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap');
+:root{--bg:#0b0d13;--panel:#121722;--line:#293243;--muted:#8995a8;--text:#f3f5fa;--purple:#a78bfa;--teal:#68dfd0}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:13px "DM Sans",Arial,sans-serif}button,input,select{font:inherit}button{cursor:pointer}
+.top{height:62px;padding:0 22px;display:flex;align-items:center;justify-content:space-between;background:#0e1118;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5}
+.brand{display:flex;align-items:center;gap:10px}.logo{width:35px;height:35px;border-radius:10px;display:grid;place-items:center;background:linear-gradient(135deg,#8b5cf6,#39cdbd);font:700 17px "Space Grotesk"}.brand b{font:700 15px "Space Grotesk"}.brand small{display:block;color:var(--muted);font-size:9px;letter-spacing:1.2px;margin-top:2px}
+.topright{display:flex;align-items:center;gap:9px}.saved{font-size:10px;color:#9aa6b8}.btn{border:1px solid var(--line);background:#1a2230;color:#eef1f7;padding:9px 12px;border-radius:9px;font-size:11px;font-weight:700}.btn.primary{background:linear-gradient(110deg,#8b5cf6,#6675eb);border:0;color:white}.btn:disabled{opacity:.5;cursor:wait}
+.layout{display:grid;grid-template-columns:260px minmax(350px,1fr) 275px;min-height:calc(100vh - 62px)}
+.left,.right{background:var(--panel);padding:16px 13px;min-width:0}.left{border-right:1px solid var(--line)}.right{border-left:1px solid var(--line)}.center{padding:19px clamp(12px,2vw,28px);display:flex;flex-direction:column;gap:13px;min-width:0}
+h2{font-size:12px;margin:0;font-weight:800}.sub{color:var(--muted);font-size:10px}.head{display:flex;justify-content:space-between;align-items:center;margin-bottom:11px}
+.search{width:100%;padding:9px 10px;background:#0c1119;border:1px solid var(--line);border-radius:8px;color:white;outline:none;margin:5px 0 11px}
+.cats{display:flex;gap:5px;overflow:auto;padding-bottom:11px}.chip{white-space:nowrap;border:1px solid var(--line);border-radius:20px;padding:6px 9px;background:#171e2a;color:#aeb8c8;font-size:10px}.chip.active{background:#30264a;border-color:#8064bf;color:#eee6ff}
+.presets{display:grid;grid-template-columns:1fr 1fr;gap:8px}.preset{background:#171e2a;border:1px solid #2b3545;border-radius:10px;padding:7px;color:white;text-align:left;min-width:0}.preset.active{border-color:var(--purple);background:#29233e}.thumb{height:59px;border-radius:6px;display:grid;place-items:center;overflow:hidden;background:radial-gradient(circle,#303652,#111722);margin-bottom:7px}.thumb span{font:700 16px "Space Grotesk";color:#f5efff;text-shadow:0 0 13px var(--purple)}.preset b{display:block;font-size:10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.preset small{color:#8e9aae;font-size:9px}
+.project{display:flex;justify-content:space-between;align-items:center;gap:8px}.project b{font:700 15px "Space Grotesk"}.project small{display:block;color:var(--muted);font-size:10px;margin-top:3px}.project select{background:#171e2a;color:#dce4ef;border:1px solid var(--line);padding:8px;border-radius:8px;font-size:10px}
+.stage{background:#070a10;border:1px solid #252d3b;border-radius:13px;flex:1;min-height:300px;display:flex;align-items:center;justify-content:center;padding:18px;position:relative;overflow:hidden}
+.canvas-shell{width:min(100%,850px);aspect-ratio:16/9;display:flex;overflow:hidden;box-shadow:0 18px 50px #0009}canvas{width:100%;height:100%;display:block}.stagelabel{position:absolute;bottom:9px;left:12px;color:#778398;font-size:9px;background:#0b0e16cc;padding:5px 7px;border-radius:5px}
+.player{display:flex;align-items:center;gap:10px;padding:10px 12px;background:#141a25;border:1px solid var(--line);border-radius:10px}.play{width:32px;height:32px;border:0;border-radius:50%;background:var(--purple);color:#171321;font-weight:900}.time{font:600 10px "Space Grotesk";color:#cbd4e1;white-space:nowrap}.scrub{flex:1;accent-color:var(--purple);min-width:40px}
+.timeline{background:#131924;border:1px solid var(--line);border-radius:10px;padding:12px}.tlhead{display:flex;justify-content:space-between;margin-bottom:10px}.ruler{display:flex;justify-content:space-between;color:#7f8ba0;font:9px "Space Grotesk";padding-bottom:7px}.track{height:43px;position:relative;border:1px solid #2a3546;background:#0b1018;border-radius:7px;overflow:hidden}.clip{position:absolute;inset:4px 0;border-radius:5px;background:linear-gradient(90deg,#5b42aa,#267e85);display:flex;align-items:center;padding:0 10px;font-size:10px;font-weight:700;color:white}.playhead{position:absolute;top:0;bottom:0;width:2px;background:#f6d66b;left:0;pointer-events:none}.tlfoot{display:flex;justify-content:space-between;color:#778398;font-size:9px;margin-top:7px}
+.control{margin:0 0 13px}.control label{display:flex;justify-content:space-between;color:#b8c3d3;font-size:10px;font-weight:700;margin-bottom:7px}.control input[type=text],.control select{width:100%;background:#0c1119;color:#eef2f8;border:1px solid #2c3748;border-radius:8px;padding:9px;outline:none}.control input[type=range]{width:100%;accent-color:var(--purple)}.control input[type=color]{width:100%;height:34px;background:#0c1119;border:1px solid #2c3748;border-radius:8px;padding:3px}.twocol{display:grid;grid-template-columns:1fr 1fr;gap:9px}.divider{height:1px;background:var(--line);margin:16px 0}
+.export{background:linear-gradient(145deg,#211c36,#16232d);border:1px solid #443b61;border-radius:11px;padding:12px}.export h3{font-size:11px;margin:0 0 6px}.export p{color:#a8b3c5;font-size:10px;line-height:1.5;margin:0 0 11px}.export button{width:100%}.status{font-size:9px;color:#c2b3ff;line-height:1.5;margin-top:9px;min-height:26px;overflow-wrap:anywhere}.credit{text-align:center;color:#667286;font-size:9px;margin-top:14px}
+.toast{position:fixed;bottom:18px;left:50%;transform:translate(-50%,12px);opacity:0;background:#eee9ff;color:#171322;padding:10px 15px;border-radius:9px;font-size:11px;font-weight:700;transition:.2s;z-index:10}.toast.show{opacity:1;transform:translate(-50%,0)}
+@media(max-width:1050px){.layout{grid-template-columns:230px 1fr}.right{grid-column:1/-1;border:0;border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(4,1fr);gap:12px}.right h2,.right .divider{grid-column:1/-1}.credit{grid-column:1/-1}.export{align-self:start}}
+@media(max-width:700px){.top{padding:0 12px}.saved{display:none}.layout{display:flex;flex-direction:column}.left,.right{border:0;border-bottom:1px solid var(--line)}.presets{grid-template-columns:repeat(4,1fr)}.thumb{height:43px}.preset{padding:5px}.preset small{display:none}.preset b{font-size:9px}.center{padding:13px}.stage{min-height:230px;padding:9px}.right{display:block}.project b{font-size:13px}}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important}}
 </style>
 </head>
-
 <body>
-
-<div class="shell">
-
 <header class="top">
-  <div class="logo">T</div>
-  <div class="brand">
-    <h1>Tayyab Text Studio</h1>
-    <p>Animated Name Maker</p>
-  </div>
+ <div class="brand"><div class="logo">M</div><div><b>MotionLab</b><small>TEXT ANIMATION STUDIO</small></div></div>
+ <div class="topright"><span class="saved">● Saved in this browser</span><button class="btn" id="reset">Reset</button><button class="btn primary" id="topExport">Export MP4 ↗</button></div>
 </header>
-
-<section class="intro">
-  <div class="eyebrow">CREATE · PREVIEW · DOWNLOAD</div>
-  <h2>Make your name come alive.</h2>
-  <p>
-    Create beautiful animated names with 20 different styles.
-    Customize your text and download your animation as an MP4 video.
-  </p>
-</section>
-
 <div class="layout">
-
-<aside class="panel">
-  <h3>Customize your animation</h3>
-
-  <div class="field">
-    <label for="nameInput">YOUR NAME OR TEXT</label>
-    <input id="nameInput" maxlength="28" value="Tayyab">
-    <div class="hint">Maximum 28 characters</div>
-  </div>
-
-  <div class="field">
-    <label for="sizeInput">TEXT SIZE</label>
-    <input id="sizeInput" type="range" min="28" max="100" value="76">
-    <div class="hint"><span id="sizeLabel">76</span> px</div>
-  </div>
-
-  <div class="field">
-    <label>TEXT COLOR</label>
-    <div class="color-row">
-      <input id="colorInput" type="color" value="#ff3b81">
-      <span>Choose text color</span>
-    </div>
-  </div>
-
-  <div class="field">
-    <label>BACKGROUND COLOR</label>
-    <div class="color-row">
-      <input id="bgInput" type="color" value="#151b31">
-      <span>Choose background</span>
-    </div>
-  </div>
-
-  <div class="field">
-    <label for="speedInput">ANIMATION SPEED</label>
-    <input id="speedInput" type="range" min="1" max="8" value="4">
-    <div class="hint"><span id="speedLabel">4</span> seconds per cycle</div>
-  </div>
-
-  <button class="btn secondary full" id="resetBtn">
-    Reset Settings
-  </button>
-
-  <div class="export-box">
-    <h3>Download your animation</h3>
-    <p>
-      Export your animated name as an MP4 video file.
-      Your video will be approximately 4 seconds long.
-    </p>
-
-    <button class="btn primary full" id="downloadMp4">
-      Download Animation MP4
-    </button>
-
-    <p id="exportStatus">Ready to export your video.</p>
-  </div>
-
-  <p class="note">
-    MP4 export requires an internet connection and a modern browser.
-    Video conversion happens in your browser.
-  </p>
+<aside class="left">
+ <div class="head"><h2>Motion presets</h2><span class="sub" id="count">20 styles</span></div>
+ <input class="search" id="search" placeholder="Search animations...">
+ <div class="cats" id="cats">
+  <button class="chip active" data-cat="All">All</button><button class="chip" data-cat="Clean">Clean</button><button class="chip" data-cat="Kinetic">Kinetic</button><button class="chip" data-cat="Glow">Glow</button><button class="chip" data-cat="Creative">Creative</button>
+ </div>
+ <div class="presets" id="presets"></div>
 </aside>
-
-<main>
-
-  <section class="panel preview-panel">
-    <div class="preview-head">
-      <h3>Live Preview</h3>
-      <span class="live">● LIVE</span>
-    </div>
-
-    <div class="stage" id="stage">
-      <div class="preview-name" id="previewName">Tayyab</div>
-    </div>
-
-    <div class="preview-foot" id="selectedName">
-      Template 01 · Elegant Fade
-    </div>
-  </section>
-
-  <div class="templates-head">
-    <h3>Choose an animation</h3>
-    <span>20 styles available</span>
-  </div>
-
-  <div class="templates" id="templates"></div>
-
+<main class="center">
+ <div class="project"><div><b>Untitled motion project</b><small>Create a title animation for your next video</small></div><div><select id="ratio"><option value="16:9">16:9 Landscape</option><option value="9:16">9:16 Portrait</option><option value="1:1">1:1 Square</option></select> <select id="resolution"><option value="720">720p HD</option><option value="1080" selected>1080p Full HD</option></select></div></div>
+ <div class="stage"><div class="canvas-shell" id="shell"><canvas id="canvas" width="1920" height="1080"></canvas></div><span class="stagelabel">PREVIEW CANVAS · H.264 MP4 EXPORT</span></div>
+ <div class="player"><button class="play" id="play">▶</button><span class="time" id="readout">0.00 / 5.00</span><input class="scrub" id="scrub" type="range" min="0" max="5" step=".01" value="0"><button class="btn" id="restart">↺</button></div>
+ <div class="timeline"><div class="tlhead"><b>Timeline</b><span class="sub">TEXT LAYER · 1 TRACK</span></div><div class="ruler"><span>00:00</span><span>00:01</span><span>00:02</span><span>00:03</span><span>00:04</span><span>00:05</span></div><div class="track"><div class="clip" id="clip">✦ &nbsp; <span id="clipText">Tayyab — Title animation</span></div><div class="playhead" id="playhead"></div></div><div class="tlfoot"><span>00:00:00</span><span>Use the scrubber to preview</span><span>00:00:05</span></div></div>
 </main>
+<aside class="right">
+ <h2 style="grid-column:1/-1">Text properties</h2>
+ <div class="control"><label for="text">Text content</label><input id="text" type="text" maxlength="32" value="Tayyab"></div>
+ <div class="twocol">
+  <div class="control"><label for="font">Font style</label><select id="font"><option>Space Grotesk</option><option>Arial</option><option>Georgia</option><option>Impact</option><option>Trebuchet MS</option></select></div>
+  <div class="control"><label for="weight">Weight</label><select id="weight"><option value="500">Medium</option><option value="600" selected>Semibold</option><option value="700">Bold</option><option value="800">Extra bold</option></select></div>
+ </div>
+ <div class="control"><label for="size">Font size <span id="sizeVal">92 px</span></label><input id="size" type="range" min="28" max="180" value="92"></div>
+ <div class="twocol">
+  <div class="control"><label for="color">Text color</label><input id="color" type="color" value="#ffffff"></div>
+  <div class="control"><label for="accent">Accent color</label><input id="accent" type="color" value="#a78bfa"></div>
+ </div>
+ <div class="control"><label for="bg">Background color</label><input id="bg" type="color" value="#111827"></div>
+ <div class="control"><label for="duration">Duration <span id="durationVal">5 sec</span></label><input id="duration" type="range" min="2" max="10" step=".5" value="5"></div>
+ <div class="control"><label for="spacing">Letter spacing <span id="spacingVal">2 px</span></label><input id="spacing" type="range" min="-2" max="16" value="2"></div>
+ <div class="divider"></div>
+ <h2 style="margin-bottom:12px">Export settings · MP4 / H.264</h2>
+ <div class="export"><h3>Ready for your video?</h3><p>Export an MP4 title animation. Rendering runs locally in your browser using WebCodecs — no SharedArrayBuffer or FFmpeg required.</p><button class="btn primary" id="export">Export MP4 video</button><div class="status" id="status">Choose a preset, edit your text, then export.</div></div>
+ <div class="credit">MotionLab · Made by Tayyab Developer</div>
+</aside>
 </div>
-</div>
-
-<script>
-(() => {
-"use strict";
-
-const $ = id => document.getElementById(id);
-
-const presets = [
-  {name:"Elegant Fade",anim:"fade",color:"#ff3b81"},
-  {name:"Typewriter",anim:"typing",color:"#f2c879"},
-  {name:"Silk Gradient",anim:"rainbow",color:"#a99bff"},
-  {name:"Gentle Float",anim:"float",color:"#83d7c5"},
-  {name:"Soft Pulse",anim:"pulse",color:"#f0a5c5"},
-  {name:"Slide Reveal",anim:"slide",color:"#91b9ff"},
-  {name:"Perspective",anim:"rotate3d",color:"#d2b5ff"},
-  {name:"Letter Wave",anim:"wave",color:"#8ed9ed"},
-  {name:"Light Flicker",anim:"flicker",color:"#ffe2a3"},
-  {name:"Color Drift",anim:"hue",color:"#a8e0bd"},
-  {name:"Wide Tracking",anim:"tracking",color:"#e9b6dc"},
-  {name:"Smooth Swing",anim:"swing",color:"#f0c4a2"},
-  {name:"Soft Focus",anim:"blurin",color:"#9edbe5"},
-  {name:"Fine Outline",anim:"outline",color:"#eab88f"},
-  {name:"Slow Zoom",anim:"zoom",color:"#a7d5b7"},
-  {name:"Satin Shine",anim:"shimmer",color:"#e9ce8e"},
-  {name:"Subtle Heartbeat",anim:"heartbeat",color:"#e6a6b8"},
-  {name:"Gentle 3D Flip",anim:"flip",color:"#a9c9ef"},
-  {name:"Vertical Rise",anim:"rise",color:"#a7dfc1"},
-  {name:"Signature Glow",anim:"glow",color:"#c9bdff"}
-];
-
-let selected = 0;
-
-function renderTemplates() {
-  $("templates").innerHTML = presets.map((p,i) => `
-    <button class="template ${i===selected?"active":""}"
-      data-index="${i}">
-      <span class="sample" style="color:${p.color}">Aa</span>
-      <small>${String(i+1).padStart(2,"0")} · ${p.name}</small>
-    </button>
-  `).join("");
+<div class="toast" id="toast"></div>
+<script type="module">
+import {Muxer,ArrayBufferTarget} from "https://cdn.jsdelivr.net/npm/mp4-muxer@5.2.2/build/mp4-muxer.mjs";
+const $=id=>document.getElementById(id),canvas=$("canvas"),ctx=canvas.getContext("2d");
+const presets=[
+["Cinematic Reveal","Clean","reveal","Elegant title reveal"],["Kinetic Slide","Kinetic","slide","Fast editorial movement"],["Split Rise","Kinetic","split","Layered vertical entrance"],["Soft Focus","Clean","blur","Premium blur transition"],["Typewriter","Clean","type","Character-by-character"],["Neon Edge","Glow","neon","Luminous edge glow"],["Digital Glitch","Creative","glitch","Digital distortion"],["3D Turn","Kinetic","turn","Perspective title motion"],["Gradient Sweep","Glow","gradient","Moving color highlight"],["Soft Bounce","Kinetic","bounce","Smooth spring entrance"],["Elastic Pop","Kinetic","pop","Scale and settle"],["Wide Tracking","Clean","tracking","Spaced typography"],["Mask Wipe","Clean","wipe","Sharp horizontal reveal"],["Vertical Roll","Kinetic","roll","Rolling title entrance"],["Spotlight","Glow","spot","Focused light sweep"],["Outline Draw","Creative","outline","Fine outlined lettering"],["Scan Lines","Creative","scan","Retro digital scan"],["Fade & Lift","Clean","lift","Subtle modern entrance"],["Orbit","Creative","orbit","Circular accent motion"],["Luxury Shine","Glow","shine","Metallic editorial finish"]
+].map(([name,cat,kind,desc])=>({name,cat,kind,desc}));
+const s={preset:0,time:0,duration:5,playing:false,raf:0,last:0,cat:"All"};
+const clamp=(x,a,b)=>Math.max(a,Math.min(b,x)),ease=t=>1-Math.pow(1-clamp(t,0,1),3);
+const hexRgb=h=>[parseInt(h.slice(1,3),16),parseInt(h.slice(3,5),16),parseInt(h.slice(5,7),16)];
+const rgba=(h,a)=>`rgba(${hexRgb(h).join(",")},${a})`;
+function v(){return{text:$("text").value||"Your Title",font:$("font").value,weight:$("weight").value,size:+$("size").value,color:$("color").value,accent:$("accent").value,bg:$("bg").value,duration:+$("duration").value,spacing:+$("spacing").value}}
+function dimensions(){let ratio=$("ratio").value,r=+$("resolution").value;if(ratio==="9:16"){canvas.width=r===1080?1080:720;canvas.height=r===1080?1920:1280}else if(ratio==="1:1"){canvas.width=r;canvas.height=r}else{canvas.width=r===1080?1920:1280;canvas.height=r===1080?1080:720} $("shell").style.aspectRatio=canvas.width+"/"+canvas.height;$("shell").style.maxWidth=ratio==="9:16"?"min(100%,360px)":"100%";draw(s.time)}
+function background(a,t){ctx.fillStyle=a.bg;ctx.fillRect(0,0,canvas.width,canvas.height);let g=ctx.createRadialGradient(canvas.width*.5,canvas.height*.5,0,canvas.width*.5,canvas.height*.5,canvas.width*.7);g.addColorStop(0,rgba(a.accent,.17));g.addColorStop(1,"rgba(0,0,0,0)");ctx.fillStyle=g;ctx.fillRect(0,0,canvas.width,canvas.height)}
+function textWidth(str,spacing){return [...str].reduce((w,ch)=>w+ctx.measureText(ch).width+spacing,0)-spacing}
+function letters(str,x,y,spacing,fill,stroke){let widths=[...str].map(ch=>ctx.measureText(ch).width+spacing),cur=x-widths.reduce((a,b)=>a+b,0)/2;[...str].forEach((ch,i)=>{if(stroke){ctx.strokeStyle=stroke;ctx.lineWidth=3;ctx.strokeText(ch,cur,y)}if(fill){ctx.fillStyle=fill;ctx.fillText(ch,cur,y)}cur+=widths[i]})}
+function draw(time){
+ const a=v(),p=presets[s.preset],t=clamp(time,0,a.duration),e=ease(t/(a.duration*.26)),out=clamp((a.duration-t)/(a.duration*.18),0,1),alpha=Math.min(e,out);
+ ctx.clearRect(0,0,canvas.width,canvas.height);background(a,t);
+ let size=a.size;ctx.font=`${a.weight} ${size}px "${a.font}"`;while(textWidth(a.text,a.spacing)>canvas.width*.84&&size>20){size-=2;ctx.font=`${a.weight} ${size}px "${a.font}"`}
+ const w=textWidth(a.text,a.spacing),x=canvas.width/2,y=canvas.height/2+size*.34,k=p.kind;
+ let dx=0,dy=0,sc=1,rot=0,blur=0,space=a.spacing,opacity=alpha,shadow=0,fill=a.color,clip=1;
+ if(k==="reveal"){dy=(1-e)*size*.6;clip=e}
+ if(k==="slide")dx=(1-e)*canvas.width*.28;
+ if(k==="split"){dy=(1-e)*size*.8;sc=.9+.1*e}
+ if(k==="blur"){blur=(1-e)*16;dy=(1-e)*18}
+ if(k==="type")clip=clamp((t/a.duration-.08)/.42,0,1);
+ if(k==="neon"){shadow=30+Math.sin(t*5)*9}
+ if(k==="glitch"){dx+=Math.sin(t*36)*canvas.width*.004;dy+=Math.cos(t*29)*size*.025;shadow=10}
+ if(k==="turn"){rot=(1-e)*-.2;sc=.86+.14*e}
+ if(k==="gradient"||k==="spot"||k==="shine"){let g=ctx.createLinearGradient(x-w/2,y,x+w/2,y);if(k==="shine"){g.addColorStop(0,"#92794c");g.addColorStop(.42,a.color);g.addColorStop(.5,"#fff6dc");g.addColorStop(.7,a.accent);g.addColorStop(1,"#92794c")}else{g.addColorStop(0,a.color);g.addColorStop(.48,a.accent);g.addColorStop(1,a.color)}fill=g}
+ if(k==="bounce")dy=(1-e)*-size*.7+Math.sin((1-e)*Math.PI)*size*.13;
+ if(k==="pop")sc=.65+.35*e+Math.sin(e*Math.PI)*.05;
+ if(k==="tracking")space=a.spacing+(1-e)*24;
+ if(k==="wipe")clip=e;
+ if(k==="roll")rot=(1-e)*.32,dy=(1-e)*size*.5;
+ if(k==="spot")shadow=20;
+ if(k==="lift")dy=(1-e)*size*.4;
+ if(k==="orbit")rot=Math.sin(t*2)*.025,shadow=12;
+ if(k==="outline")fill=null;
+ if(k==="scan")shadow=8;
+ ctx.save();ctx.translate(x+dx,y+dy);ctx.rotate(rot);ctx.scale(sc,sc);ctx.globalAlpha=opacity;ctx.textBaseline="middle";ctx.textAlign="left";ctx.font=`${a.weight} ${size}px "${a.font}"`;ctx.filter=blur?`blur(${blur}px)`:"none";ctx.shadowColor=a.accent;ctx.shadowBlur=shadow;
+ if(k==="glitch"){ctx.save();ctx.globalAlpha*=.35;letters(a.text,-size*.04,0,space,"#ff4b83");letters(a.text,size*.04,0,space,"#4ceaff");ctx.restore();letters(a.text,0,0,space,a.color)}
+ else if(k==="outline")letters(a.text,0,0,space,null,a.color);
+ else if(k==="type"||k==="wipe"){let chars=[...a.text],count=k==="type"?Math.ceil(chars.length*clip):chars.length,txt=chars.slice(0,count).join("");if(k==="wipe"){ctx.save();ctx.beginPath();ctx.rect(-w/2,-size,w*clip,size*2);ctx.clip()}letters(txt,0,0,space,fill);if(k==="wipe")ctx.restore()}
+ else letters(a.text,0,0,space,fill);
+ ctx.restore();
+ if(k==="scan"){ctx.fillStyle=rgba(a.accent,.2);ctx.fillRect(0,(t/a.duration*canvas.height*1.5)%canvas.height,canvas.width,Math.max(2,canvas.height*.003))}
+ if(k==="orbit"){let r=Math.min(canvas.width,canvas.height)*.23;ctx.save();ctx.fillStyle=a.accent;ctx.shadowColor=a.accent;ctx.shadowBlur=22;ctx.beginPath();ctx.arc(canvas.width/2+Math.cos(t*2.2)*r,canvas.height/2+Math.sin(t*2.2)*r,Math.max(5,canvas.width*.004),0,Math.PI*2);ctx.fill();ctx.restore()}
+ if(k==="split"){ctx.strokeStyle=rgba(a.accent,.8);ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(canvas.width*.28,y+size*.72);ctx.lineTo(canvas.width*(.28+.44*e),y+size*.72);ctx.stroke()}
 }
-
-function update() {
-  const name = $("nameInput").value.trim() || "Your Name";
-  const p = presets[selected];
-  const speed = Number($("speedInput").value);
-  const size = Number($("sizeInput").value);
-  const color = $("colorInput").value;
-  const bg = $("bgInput").value;
-
-  const el = $("previewName");
-
-  el.textContent = name;
-  el.style.fontSize = size + "px";
-  el.style.color = color;
-  el.style.fontWeight = "600";
-  el.style.setProperty("--glow",color);
-  el.style.animation = `${p.anim} ${speed}s ease-in-out infinite`;
-
-  if (p.anim === "outline") {
-    el.style.color = "transparent";
-    el.style.webkitTextStroke = "1px " + color;
-  } else {
-    el.style.webkitTextStroke = "0";
-  }
-
-  if (p.anim === "rainbow") {
-    el.style.background = "linear-gradient(90deg,#9b8cff,#fff,#72d9e8)";
-    el.style.backgroundSize = "200% 100%";
-    el.style.backgroundClip = "text";
-    el.style.webkitBackgroundClip = "text";
-    el.style.color = "transparent";
-  } else {
-    el.style.background = "none";
-    if(p.anim !== "outline") el.style.color = color;
-  }
-
-  if (p.anim === "shimmer") {
-    el.style.background = "linear-gradient(90deg,#9b783d,#fff1c2,#c79c4a)";
-    el.style.backgroundSize = "200% 100%";
-    el.style.backgroundClip = "text";
-    el.style.webkitBackgroundClip = "text";
-    el.style.color = "transparent";
-  }
-
-  $("stage").style.background = bg;
-  $("sizeLabel").textContent = size;
-  $("speedLabel").textContent = speed;
-
-  $("selectedName").textContent =
-    `Template ${String(selected+1).padStart(2,"0")} · ${p.name}`;
-
-  document.querySelectorAll(".template").forEach((b,i) => {
-    b.classList.toggle("active",i===selected);
-  });
+function timeline(){let d=v().duration;$("scrub").max=d;$("scrub").value=s.time;$("readout").textContent=`${s.time.toFixed(2)} / ${d.toFixed(2)} sec`;$("playhead").style.left=(s.time/d*100)+"%"}
+function renderPresets(){let q=$("search").value.toLowerCase(),list=presets.map((p,i)=>({...p,i})).filter(p=>(s.cat==="All"||p.cat===s.cat)&&p.name.toLowerCase().includes(q));$("count").textContent=list.length+" styles";$("presets").innerHTML=list.map(p=>`<button class="preset ${p.i===s.preset?"active":""}" data-i="${p.i}"><div class="thumb"><span>${p.kind==="type"?"T|":"Aa"}</span></div><b>${p.name}</b><small>${p.desc}</small></button>`).join("")}
+function toast(t){$("toast").textContent=t;$("toast").classList.add("show");setTimeout(()=>$("toast").classList.remove("show"),2200)}
+$("presets").addEventListener("click",e=>{let b=e.target.closest("[data-i]");if(!b)return;s.preset=+b.dataset.i;renderPresets();draw(s.time)});
+$("cats").addEventListener("click",e=>{let b=e.target.closest("[data-cat]");if(!b)return;s.cat=b.dataset.cat;document.querySelectorAll(".chip").forEach(x=>x.classList.toggle("active",x===b));renderPresets()});
+$("search").addEventListener("input",renderPresets);
+["text","font","weight","size","color","accent","bg","duration","spacing"].forEach(id=>$(id).addEventListener("input",()=>{let a=v();$("sizeVal").textContent=a.size+" px";$("durationVal").textContent=a.duration+" sec";$("spacingVal").textContent=a.spacing+" px";$("clipText").textContent=a.text+" — "+presets[s.preset].name;s.time=clamp(s.time,0,a.duration);draw(s.time);timeline()}));
+$("ratio").addEventListener("change",dimensions);$("resolution").addEventListener("change",dimensions);
+$("scrub").addEventListener("input",()=>{s.time=+$("scrub").value;draw(s.time);timeline()});
+$("restart").addEventListener("click",()=>{s.time=0;draw(0);timeline()});
+function tick(now){if(!s.playing)return;if(!s.last)s.last=now;s.time+=(now-s.last)/1000;s.last=now;if(s.time>=v().duration)s.time=0;draw(s.time);timeline();s.raf=requestAnimationFrame(tick)}
+$("play").addEventListener("click",()=>{s.playing=!s.playing;$("play").textContent=s.playing?"Ⅱ":"▶";if(s.playing){s.last=0;s.raf=requestAnimationFrame(tick)}else cancelAnimationFrame(s.raf)});
+$("reset").addEventListener("click",()=>{for(let [id,val] of Object.entries({text:"Tayyab",font:"Space Grotesk",weight:"600",size:92,color:"#ffffff",accent:"#a78bfa",bg:"#111827",duration:5,spacing:2}))$(id).value=val;s.preset=0;s.time=0;renderPresets();dimensions();timeline();toast("Project reset")});
+async function exportMp4(){
+ const btn=$("export"),status=$("status");if(!("VideoEncoder"in window)||!("VideoFrame"in window)){status.textContent="MP4 export needs a recent desktop Chrome or Edge browser with WebCodecs support.";return}
+ btn.disabled=true;btn.textContent="Preparing…";let encoder,was=s.playing;if(was){s.playing=false;cancelAnimationFrame(s.raf);$("play").textContent="▶"}
+ try{
+  status.textContent="Checking H.264 support…";
+  let w=canvas.width,h=canvas.height,fps=30,config={codec:"avc1.42001f",width:w,height:h,bitrate:Math.min(12000000,Math.max(3500000,w*h*5)),framerate:fps,hardwareAcceleration:"prefer-hardware",avc:{format:"avc"}};
+  let support=await VideoEncoder.isConfigSupported(config);if(!support.supported)throw Error("H.264 encoder unavailable at this resolution. Try Chrome/Edge desktop or choose 720p.");
+  let target=new ArrayBufferTarget(),muxer=new Muxer({target,video:{codec:"avc",width:w,height:h,frameRate:fps},fastStart:"in-memory"}),encError=null;
+  encoder=new VideoEncoder({output:(chunk,meta)=>muxer.addVideoChunk(chunk,meta),error:e=>encError=e});encoder.configure(support.config||config);
+  let dur=v().duration,total=Math.ceil(dur*fps),off=document.createElement("canvas");off.width=w;off.height=h;let ox=off.getContext("2d",{alpha:false});
+  for(let i=0;i<total;i++){draw(i/fps);ox.drawImage(canvas,0,0);let frame=new VideoFrame(off,{timestamp:Math.round(i*1e6/fps),duration:Math.round(1e6/fps)});enc.encode(frame,{keyFrame:i%60===0});frame.close();if(enc.encodeQueueSize>8)await new Promise(r=>setTimeout(r,15));if(i%15===0){status.textContent=`Rendering MP4… ${Math.round((i+1)/total*100)}%`;btn.textContent=`Rendering ${Math.round((i+1)/total*100)}%`;await new Promise(r=>setTimeout(r,0))}if(encError)throw encError}
+  status.textContent="Finalizing MP4…";await enc.flush();enc.close();if(encError)throw encError;muxer.finalize();
+  let blob=new Blob([target.buffer],{type:"video/mp4"}),url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download="motionlab-title.mp4";document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),5000);status.textContent=`MP4 exported · ${(blob.size/1048576).toFixed(1)} MB`;toast("MP4 video exported");
+ }catch(err){console.error(err);try{if(encoder&&encoder.state!=="closed")encoder.close()}catch{}status.textContent="Export error: "+(err.message||String(err))}
+ finally{draw(s.time);btn.disabled=false;btn.textContent="Export MP4 video";if(was){s.playing=true;s.last=0;$("play").textContent="Ⅱ";s.raf=requestAnimationFrame(tick)}}
 }
-
-$("templates").addEventListener("click",e => {
-  const btn = e.target.closest("[data-index]");
-  if (!btn) return;
-
-  selected = Number(btn.dataset.index);
-  $("colorInput").value = presets[selected].color;
-  update();
-});
-
-["nameInput","sizeInput","colorInput","bgInput","speedInput"]
-.forEach(id => {
-  $(id).addEventListener("input",update);
-});
-
-$("resetBtn").addEventListener("click",() => {
-  $("nameInput").value = "Tayyab";
-  $("sizeInput").value = 76;
-  $("speedInput").value = 4;
-  $("colorInput").value = "#ff3b81";
-  $("bgInput").value = "#151b31";
-
-  selected = 0;
-  update();
-});
-
-function wait(ms) {
-  return new Promise(resolve => setTimeout(resolve,ms));
-}
-
-async function createMp4() {
-  const btn = $("downloadMp4");
-  const status = $("exportStatus");
-
-  let ffmpeg = null;
-  let oldTime = [];
-  let animations = [];
-
-  try {
-    btn.disabled = true;
-
-    const fps = 15;
-    const duration = 4;
-    const totalFrames = fps * duration;
-
-    status.textContent = "Loading video converter...";
-
-    if (!window.FFmpeg) {
-      throw new Error("FFmpeg library could not load.");
-    }
-
-    const { createFFmpeg, fetchFile } = window.FFmpeg;
-
-    ffmpeg = createFFmpeg({
-      log: false,
-      corePath:
-        "https://unpkg.com/@ffmpeg/core@0.11.0/dist/ffmpeg-core.js"
-    });
-
-    if (!ffmpeg.isLoaded()) {
-      await ffmpeg.load();
-    }
-
-    const stage = $("stage");
-    const preview = $("previewName");
-
-    animations = preview.getAnimations();
-
-    oldTime = animations.map(a => a.currentTime);
-
-    animations.forEach(a => a.pause());
-
-    const canvas = document.createElement("canvas");
-    const context = canvas.getContext("2d");
-
-    canvas.width = 960;
-    canvas.height = 540;
-
-    const originalSize = preview.style.fontSize;
-
-    preview.style.fontSize = "76px";
-
-    for (let i=0; i<totalFrames; i++) {
-
-      const frameTime = (i / fps) * 1000;
-
-      animations.forEach(a => {
-        a.currentTime = frameTime;
-      });
-
-      await wait(40);
-
-      const captured = await html2canvas(stage,{
-        backgroundColor: $("bgInput").value,
-        scale: 1,
-        logging: false
-      });
-
-      context.fillStyle = $("bgInput").value;
-      context.fillRect(0,0,canvas.width,canvas.height);
-
-      const scale = Math.min(
-        canvas.width / captured.width,
-        canvas.height / captured.height
-      );
-
-      const w = captured.width * scale;
-      const h = captured.height * scale;
-
-      context.drawImage(
-        captured,
-        (canvas.width-w)/2,
-        (canvas.height-h)/2,
-        w,
-        h
-      );
-
-      const blob = await new Promise(resolve =>
-        canvas.toBlob(resolve,"image/png")
-      );
-
-      if (!blob) {
-        throw new Error("Could not create video frame.");
-      }
-
-      const filename =
-        `frame${String(i).padStart(3,"0")}.png`;
-
-      ffmpeg.FS(
-        "writeFile",
-        filename,
-        await fetchFile(blob)
-      );
-
-      status.textContent =
-        `Preparing video: ${Math.round((i+1)/totalFrames*100)}%`;
-
-      btn.textContent =
-        `Creating MP4 ${Math.round((i+1)/totalFrames*100)}%`;
-    }
-
-    preview.style.fontSize = originalSize;
-
-    status.textContent = "Converting frames into MP4...";
-
-    await ffmpeg.run(
-      "-framerate","15",
-      "-i","frame%03d.png",
-      "-vf","scale=960:540:force_original_aspect_ratio=decrease,pad=960:540:(ow-iw)/2:(oh-ih)/2",
-      "-c:v","libx264",
-      "-preset","ultrafast",
-      "-pix_fmt","yuv420p",
-      "-movflags","+faststart",
-      "animation.mp4"
-    );
-
-    const output = ffmpeg.FS(
-      "readFile",
-      "animation.mp4"
-    );
-
-    const videoBlob = new Blob(
-      [output.buffer],
-      {type:"video/mp4"}
-    );
-
-    const url = URL.createObjectURL(videoBlob);
-
-    const a = document.createElement("a");
-    a.href = url;
-    a.download = "tayyab-animation.mp4";
-
-    document.body.appendChild(a);
-    a.click();
-    a.remove();
-
-    setTimeout(() => URL.revokeObjectURL(url),3000);
-
-    status.textContent = "MP4 video downloaded successfully!";
-
-  } catch(error) {
-    console.error(error);
-
-    status.textContent =
-      "Export failed: " + error.message +
-      ". Please try Chrome and check your internet connection.";
-
-  } finally {
-    animations.forEach((a,i) => {
-      try {
-        a.currentTime = oldTime[i];
-        a.play();
-      } catch(e) {}
-    });
-
-    btn.disabled = false;
-    btn.textContent = "Download Animation MP4";
-  }
-}
-
-$("downloadMp4").addEventListener("click",createMp4);
-
-renderTemplates();
-update();
-
-})();
+$("export").addEventListener("click",exportMp4);$("topExport").addEventListener("click",exportMp4);
+renderPresets();dimensions();timeline();
 </script>
-
 </body>
 </html>
