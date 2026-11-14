@@ -1,426 +1,115 @@
 <!doctype html>
 <html lang="en">
-
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#f4f7fb">
-  <title>People Directory</title>
-  <style>
-    :root {
-      color-scheme: light;
-      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-      color: #239880;
-      background: #f4f7fb;
-      font-synthesis: none;
-      text-rendering: optimizeLegibility;
-      -webkit-font-smoothing: antialiased;
-      -moz-osx-font-smoothing: grayscale;
-    }
-
-    * {
-      box-sizing: border-box;
-    }
-
-    body {
-      min-width: 320px;
-      min-height: 100vh;
-      margin: 0;
-      background:
-        radial-gradient(ellipse at top left, rgb(99 102 241 / 10%), transparent 34rem),
-        #f4f7fb;
-    }
-
-    button,
-    input {
-      font: inherit;
-    }
-
-    .page {
-      width: min(100% - 2rem, 1080px);
-      margin: 0 auto;
-      padding: clamp(2.5rem, 7vw, 5.5rem) 0;
-    }
-
-    .heading {
-      margin-bottom: 2rem;
-    }
-
-    .eyebrow {
-      margin: 0 0 0.6rem;
-      color: #4f46e5;
-      font-size: 0.75rem;
-      font-weight: 750;
-      letter-spacing: 0.14em;
-      text-transform: uppercase;
-    }
-
-    h1 {
-      margin: 0;
-      font-size: clamp(2rem, 5vw, 3.25rem);
-      letter-spacing: -0.055em;
-      line-height: 1.08;
-    }
-
-    .subtitle {
-      margin: 0.8rem 0 0;
-      color: #667085;
-      font-size: 1rem;
-      line-height: 1.6;
-    }
-
-    .panel {
-      overflow: hidden;
-      border: 1px solid #e5eaf2;
-      border-radius: 1.25rem;
-      background: #fff;
-      box-shadow: 0 20px 55px rgb(30 41 59 / 8%);
-    }
-
-    .toolbar {
-      display: flex;
-      align-items: end;
-      justify-content: space-between;
-      gap: 1.25rem;
-      padding: 1.5rem;
-      border-bottom: 1px solid #edf0f5;
-    }
-
-    .form-title {
-      margin: 0 0 1rem;
-      font-size: 1rem;
-      font-weight: 700;
-    }
-
-    .add-form {
-      display: grid;
-      flex: 1;
-      grid-template-columns: repeat(3, minmax(120px, 1fr)) auto;
-      align-items: end;
-      gap: 0.75rem;
-    }
-
-    .field {
-      display: grid;
-      gap: 0.4rem;
-    }
-
-    .field label,
-    .search-label {
-      color: #475467;
-      font-size: 0.78rem;
-      font-weight: 650;
-    }
-
-    .field input,
-    .search input {
-      width: 100%;
-      min-height: 2.8rem;
-      padding: 0.65rem 0.8rem;
-      border: 1px solid #d7deea;
-      border-radius: 0.65rem;
-      outline: none;
-      background: #fff;
-      color: #172033;
-      transition: border-color 160ms ease, box-shadow 160ms ease;
-    }
-
-    .field input::placeholder,
-    .search input::placeholder {
-      color: #239880;
-    }
-
-    .field input:focus,
-    .search input:focus {
-      border-color: #239880;
-      box-shadow: 0 0 0 3px rgb(99 102 241 / 15%);
-    }
-
-    .button {
-      min-height: 2.8rem;
-      padding: 0.65rem 1rem;
-      border: 0;
-      border-radius: 0.65rem;
-      background: #239880;
-      ;
-      color: #fff;
-      font-weight: 700;
-      cursor: pointer;
-      transition: background 160ms ease, transform 160ms ease;
-    }
-
-    .button:hover {
-      transform: translateY(-1px);
-      background: #239880;
-    }
-
-    .button:focus-visible,
-    .delete-button:focus-visible {
-      outline: 3px solid rgb(99 102 241 / 35%);
-      outline-offset: 3px;
-    }
-
-    .list-heading {
-      display: flex;
-      align-items: end;
-      justify-content: space-between;
-      gap: 1rem;
-      padding: 1.5rem 1.5rem 1rem;
-    }
-
-    .list-heading h2 {
-      margin: 0;
-      font-size: 1.1rem;
-      letter-spacing: -0.02em;
-    }
-
-    .count {
-      margin: 0.3rem 0 0;
-      color: #667085;
-      font-size: 0.85rem;
-    }
-
-    .search {
-      width: min(100%, 250px);
-    }
-
-    .search-label {
-      display: block;
-      margin-bottom: 0.4rem;
-    }
-
-    .table-wrap {
-      overflow-x: auto;
-    }
-
-    table {
-      width: 100%;
-      border-collapse: collapse;
-      text-align: left;
-    }
-
-    thead {
-      background: #f8f9fc;
-    }
-
-    th,
-    td {
-      padding: 0.95rem 1.5rem;
-      border-bottom: 1px solid #edf0f5;
-      white-space: nowrap;
-    }
-
-    th {
-      color: #667085;
-      font-size:13px;
-      font-weight: 750;
-      letter-spacing: 0.09em;
-      text-transform: uppercase;
-    }
-
-    td {
-      color: #344054;
-      font-size: 0.92rem;
-    }
-
-    tbody tr {
-      transition: background 140ms ease;
-    }
-
-    tbody tr:hover {
-      background: #fafaff;
-    }
-
-    .person-name {
-      color: #172033;
-      font-weight: 650;
-    }
-
-    .delete-button {
-      padding: 0.4rem 0.65rem;
-      border: 1px solid #fecdca;
-      border-radius: 0.5rem;
-      background: #fff;
-      color: #b42318;
-      font-size: 0.8rem;
-      font-weight: 650;
-      cursor: pointer;
-    }
-
-    .delete-button:hover {
-      background: #fff5f4;
-    }
-
-    .empty-state {
-      padding: 2.5rem 1rem;
-      color: #667085;
-      text-align: center;
-    }
-
-    .visually-hidden {
-      position: absolute;
-      overflow: hidden;
-      width: 1px;
-      height: 1px;
-      padding: 0;
-      border: 0;
-      margin: -1px;
-      clip: rect(0, 0, 0, 0);
-      white-space: nowrap;
-    }
-
-    .person-name,
-    .person-age {
-      font-size: 12px;
-      font-weight: bold;
-    }
-    .sheet {
-      font-size: 50px;
-    }
-  </style>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#101827">
+<title>MathDesk — LCM, HCF & Calculator</title>
+<style>
+:root{--bg:#f4f6fb;--surface:#fff;--ink:#172033;--muted:#778198;--line:#e7eaf1;--brand:#6658e8;--brand2:#8b5cf6;--nav:#111a2b;--green:#0e9f78;--red:#dc5353;--shadow:0 16px 45px rgba(26,35,58,.07)}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;min-height:100vh}button,input{font:inherit}button{cursor:pointer}.app{min-height:100vh}.sidebar{position:fixed;inset:0 auto 0 0;width:258px;background:var(--nav);color:#fff;padding:26px 18px;display:flex;flex-direction:column;z-index:5}.brand{display:flex;align-items:center;gap:12px;padding:0 10px 30px}.brand-mark{width:42px;height:42px;border-radius:14px;background:linear-gradient(135deg,#796bff,#a855f7);display:grid;place-items:center;font-size:22px;font-weight:800;box-shadow:0 8px 22px #6658e855}.brand strong{font-size:17px;letter-spacing:-.4px}.brand small{display:block;color:#9aa6bd;font-size:11px;margin-top:2px}.nav-label{font-size:10px;text-transform:uppercase;letter-spacing:1.6px;color:#75819a;font-weight:800;padding:14px 12px 9px}.nav{display:grid;gap:7px}.nav button{border:0;background:transparent;color:#aeb8ca;text-align:left;padding:12px 13px;border-radius:11px;display:flex;align-items:center;gap:12px;font-weight:650;font-size:13px;transition:.2s}.nav button:hover{background:#ffffff12;color:white}.nav button.active{background:linear-gradient(100deg,#6658e8,#795ce7);color:#fff;box-shadow:0 8px 20px #6658e833}.nav .ico{width:20px;text-align:center;font-size:17px}.sidebar-bottom{margin-top:auto;border-top:1px solid #ffffff18;padding:18px 10px 4px;color:#9aa6bd;font-size:11px;line-height:1.7}.sidebar-bottom b{color:#fff}.main{margin-left:258px;padding:34px clamp(20px,4vw,58px) 40px;max-width:1500px}.topbar{display:flex;justify-content:space-between;align-items:center;gap:15px;margin-bottom:30px}.crumb{font-size:12px;color:var(--muted);font-weight:650}.topbar h1{font-size:clamp(25px,3vw,34px);letter-spacing:-1.2px;margin:7px 0 0}.status{display:flex;align-items:center;gap:8px;padding:9px 13px;border:1px solid var(--line);background:#fff;border-radius:30px;color:#657087;font-size:11px;font-weight:700}.dot{width:7px;height:7px;background:#18b887;border-radius:50%}.view{display:none}.view.active{display:block}.hero{background:linear-gradient(115deg,#211c54,#5142b9 58%,#8b5cf6);color:#fff;border-radius:20px;padding:27px 30px;margin-bottom:23px;position:relative;overflow:hidden;box-shadow:0 16px 34px #5142b926}.hero:after{content:"∑";position:absolute;right:35px;top:-32px;font-size:170px;color:#ffffff12;font-weight:800}.hero p{color:#dcd8ff;margin:7px 0 0;font-size:13px}.hero h2{font-size:22px;margin:0;letter-spacing:-.5px}.grid{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(250px,.7fr);gap:20px}.card{background:var(--surface);border:1px solid var(--line);border-radius:17px;box-shadow:var(--shadow);padding:23px}.card-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin-bottom:20px}.card h3{margin:0;font-size:16px;letter-spacing:-.3px}.sub{font-size:12px;color:var(--muted);margin:5px 0 0}.tag{font-size:10px;font-weight:800;color:#6255dc;background:#f0eeff;padding:6px 9px;border-radius:20px}.fields{display:grid;grid-template-columns:1fr 1fr;gap:13px}.field label{display:block;color:#58647a;font-size:11px;font-weight:750;margin:0 0 7px}.field input,.search input,.calc-display{width:100%;border:1px solid #dfe3ed;border-radius:10px;background:#fbfcff;color:var(--ink);padding:13px 14px;outline:none;transition:.2s}.field input:focus,.search input:focus{border-color:#8b7cf2;box-shadow:0 0 0 3px #6658e81c}.primary{border:0;border-radius:10px;background:linear-gradient(100deg,#6658e8,#8264ed);color:white;font-weight:750;padding:12px 18px;box-shadow:0 7px 16px #6658e82c}.primary:hover{filter:brightness(1.06);transform:translateY(-1px)}.actions{display:flex;gap:9px;margin-top:17px;flex-wrap:wrap}.secondary{border:1px solid var(--line);background:#fff;color:#526078;padding:11px 15px;border-radius:10px;font-size:12px;font-weight:700}.result-box{margin-top:18px;background:#f7f6ff;border:1px solid #e9e5ff;border-radius:13px;padding:16px;display:none}.result-box.show{display:block}.result-label{font-size:10px;text-transform:uppercase;letter-spacing:1px;color:#7569ca;font-weight:800}.result-value{font-size:29px;font-weight:850;letter-spacing:-1px;color:#493cbd;margin-top:4px;overflow-wrap:anywhere}.result-note{font-size:11px;color:#7b7897;margin-top:4px}.stats{display:grid;gap:12px}.stat{border:1px solid var(--line);border-radius:13px;padding:15px}.stat small{font-size:10px;text-transform:uppercase;letter-spacing:.9px;color:var(--muted);font-weight:800}.stat strong{display:block;font-size:24px;margin-top:5px;letter-spacing:-.8px}.stat span{font-size:11px;color:var(--muted)}.history{margin-top:21px}.history-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:15px}.search{width:min(240px,100%)}.search input{padding:10px 12px;font-size:12px}.table-wrap{overflow:auto;border:1px solid var(--line);border-radius:12px}table{border-collapse:collapse;width:100%;min-width:580px;text-align:left}th{background:#f8f9fc;color:#778198;font-size:10px;text-transform:uppercase;letter-spacing:.8px;padding:13px 15px}td{padding:13px 15px;border-top:1px solid #edf0f5;font-size:12px;color:#4a556b}tbody tr:hover{background:#fbfaff}.kind{display:inline-block;padding:5px 8px;border-radius:20px;background:#f0eeff;color:#6558d7;font-size:10px;font-weight:800}.delete{border:1px solid #f4dada;background:#fff7f7;color:#c44c4c;border-radius:7px;padding:6px 9px;font-size:10px;font-weight:750}.empty{text-align:center;color:var(--muted);padding:25px;font-size:12px}.basic-wrap{max-width:430px}.calculator{background:#fff;border:1px solid var(--line);box-shadow:var(--shadow);border-radius:18px;padding:20px}.calc-display{height:76px;text-align:right;font-size:28px;font-weight:750;margin-bottom:14px;background:#f8f9fd}.keys{display:grid;grid-template-columns:repeat(4,1fr);gap:9px}.key{border:1px solid var(--line);border-radius:11px;min-height:54px;background:#f8f9fc;color:#344056;font-size:16px;font-weight:700}.key:hover{background:#eeedff;border-color:#d9d4ff}.key.op{color:#6558db;background:#f2f0ff}.key.equal{background:linear-gradient(100deg,#6658e8,#8264ed);color:#fff;border:0}.key.wide{grid-column:span 2}.about-card{max-width:760px}.profile{display:flex;align-items:center;gap:18px;margin-bottom:22px}.avatar{width:68px;height:68px;border-radius:20px;background:linear-gradient(135deg,#6658e8,#a855f7);display:grid;place-items:center;color:white;font-size:25px;font-weight:850}.profile h2{margin:0;font-size:21px}.profile p{margin:5px 0 0;color:var(--muted);font-size:12px}.about-copy{color:#58647a;font-size:13px;line-height:1.8}.feature-list{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:18px}.feature{border:1px solid var(--line);padding:14px;border-radius:12px}.feature b{font-size:12px}.feature p{margin:5px 0 0;color:var(--muted);font-size:11px;line-height:1.6}.toast{position:fixed;right:22px;bottom:22px;background:#172033;color:white;padding:12px 17px;border-radius:11px;font-size:12px;box-shadow:0 12px 30px #17203333;opacity:0;transform:translateY(10px);transition:.25s;pointer-events:none;z-index:10}.toast.show{opacity:1;transform:translateY(0)}.mobile-menu{display:none;border:1px solid var(--line);background:#fff;border-radius:9px;padding:8px 10px}
+@media(max-width:900px){.sidebar{width:220px}.main{margin-left:220px;padding:26px 20px}.grid{grid-template-columns:1fr}.stats{grid-template-columns:repeat(3,1fr)}}
+@media(max-width:650px){.sidebar{width:260px;transform:translateX(-100%);transition:.25s;box-shadow:20px 0 40px #111a2b33}.sidebar.open{transform:translateX(0)}.main{margin:0;padding:20px 15px 30px}.mobile-menu{display:inline-block}.topbar{align-items:flex-start}.status{display:none}.top-title{display:flex;gap:11px;align-items:center}.topbar h1{font-size:25px}.hero{padding:22px}.hero:after{right:12px;font-size:125px}.card{padding:18px}.fields{grid-template-columns:1fr}.stats{grid-template-columns:1fr 1fr}.history-head{align-items:flex-start;flex-direction:column}.search{width:100%}.feature-list{grid-template-columns:1fr}}
+</style>
 </head>
-
 <body>
-  <script src="alert.js"></script>
-  <main class="page">
-    <header class="heading">
-      <h1>LCM Finder</h1>
-      <p class="subtitle">Find, Calculation History, and Delete System in one simple table.</p>
-    </header>
+<div class="app">
+<aside class="sidebar" id="sidebar">
+  <div class="brand"><div class="brand-mark">∑</div><div><strong>MathDesk</strong><small>SMART MATH TOOLS</small></div></div>
+  <div class="nav-label">Workspace</div>
+  <nav class="nav" aria-label="Main navigation">
+    <button class="active" data-view="lcm"><span class="ico">⌁</span> LCM & HCF</button>
+    <button data-view="basic"><span class="ico">＋</span> Basic Calculator</button>
+    <button data-view="history"><span class="ico">◷</span> Calculation History</button>
+  </nav>
+  <div class="nav-label">More</div>
+  <nav class="nav"><button data-view="about"><span class="ico">ⓘ</span> About</button></nav>
+  <div class="sidebar-bottom">A clean space for everyday calculations.<br><b>Made by Tayyab Developer</b><br>© <span id="year"></span> MathDesk</div>
+</aside>
+<main class="main">
+  <header class="topbar"><div class="top-title"><button class="mobile-menu" id="menuBtn" aria-label="Open menu">☰</button><div><div class="crumb">MATH TOOLS / <span id="crumb">LCM & HCF</span></div><h1 id="pageTitle">LCM & HCF Calculator</h1></div></div><div class="status"><span class="dot"></span> Ready to calculate</div></header>
 
-    <section class="panel" aria-labelledby="people-heading">
-      <div class="toolbar">
-        <form class="add-form" id="person-form">
-          <div class="field">
-            <label for="person-name">1st Value</label>
-            <input id="person-name" class="person-name" type="number" type="number" placeholder="Only Numbers Work"
-              maxlength="60" autocomplete="name" required>
+  <section class="view active" id="view-lcm">
+    <div class="hero"><h2>Numbers made simple.</h2><p>Find the Least Common Multiple and Highest Common Factor in seconds.</p></div>
+    <div class="grid">
+      <section class="card">
+        <div class="card-head"><div><h3>LCM & HCF Calculator</h3><p class="sub">Enter two whole numbers to get both answers.</p></div><span class="tag">INSTANT RESULT</span></div>
+        <form id="gcdForm">
+          <div class="fields">
+            <div class="field"><label for="num1">FIRST NUMBER</label><input id="num1" type="number" step="1" min="0" placeholder="e.g. 24" required></div>
+            <div class="field"><label for="num2">SECOND NUMBER</label><input id="num2" type="number" step="1" min="0" placeholder="e.g. 36" required></div>
           </div>
-          <div class="field">
-            <label for="person-age">2nd Value</label>
-            <input id="person-age" class="person-age" name="age" type="number" placeholder="Only Numbers Work" min="1"
-              max="120" inputmode="numeric" required>
-          </div>
-          <button class="button">Find </button>
+          <div class="actions"><button class="primary" type="submit">Calculate LCM & HCF →</button><button class="secondary" type="reset">Clear</button></div>
         </form>
-      </div>
-
-      <div class="list-heading">
-        <div>
-          <h2 id="people-heading"></h2>
-          <p class="count" id="people-count" aria-live="polite"></p>
-        </div>
-        <div class="search">
-          <label class="search-label" for="search-people">Search History</label>
-          <input id="search-people" type="number" placeholder="Search">
-        </div>
-      </div>
-
-      <div class="table-wrap">
-        <table>
-          <thead>
-            <tr>
-              <th scope="col">#</th>
-              <th scope="col">1st Value</th>
-              <th scope="col">2nd Value</th>
-              <th scope="col">Answer</th>
-              <th scope="col"><span class="visually-hidden">Actions</span></th>
-            </tr>
-            
-
-          </thead>
-
-        </table>
-      </div>
+        <div class="result-box" id="gcdResult" aria-live="polite"><div class="fields"><div><div class="result-label">LCM Result</div><div class="result-value" id="lcmValue">—</div><div class="result-note">Least Common Multiple</div></div><div><div class="result-label">HCF Result</div><div class="result-value" id="hcfValue">—</div><div class="result-note">Highest Common Factor</div></div></div></div>
+      </section>
+      <aside class="stats">
+        <div class="stat"><small>Saved calculations</small><strong id="totalCount">0</strong><span>Stored on this device</span></div>
+        <div class="stat"><small>LCM calculations</small><strong id="lcmCount">0</strong><span>In your history</span></div>
+        <div class="stat"><small>HCF calculations</small><strong id="hcfCount">0</strong><span>In your history</span></div>
+      </aside>
+    </div>
+    <section class="card history">
+      <div class="history-head"><div><h3>Recent calculations</h3><p class="sub">Your latest results are saved automatically.</p></div><button class="secondary" id="seeAll">View all history →</button></div>
+      <div class="table-wrap"><table><thead><tr><th>Type</th><th>First number</th><th>Second number</th><th>Answer</th><th>Date</th><th>Action</th></tr></thead><tbody id="recentBody"></tbody></table></div>
     </section>
-  </main>
+  </section>
 
-  <script>
-  // Helper function to find Greatest Common Divisor
-  function findGCD(a, b) {
-    while (b !== 0) {
-      let temp = b;
-      b = a % b;
-      a = temp;
-    }
-    return a;
-  }
+  <section class="view" id="view-basic">
+    <div class="hero"><h2>Your everyday calculator.</h2><p>Quick arithmetic with a clean, easy-to-use keypad.</p></div>
+    <div class="basic-wrap"><div class="calculator"><div class="card-head"><div><h3>Basic Calculator</h3><p class="sub">Addition, subtraction, multiplication and division.</p></div><span class="tag">STANDARD</span></div><input class="calc-display" id="calcDisplay" value="0" aria-label="Calculator display" readonly><div class="keys" id="calcKeys">
+      <button class="key op" data-key="AC">AC</button><button class="key op" data-key="DEL">DEL</button><button class="key op" data-key="%">%</button><button class="key op" data-key="/">÷</button>
+      <button class="key" data-key="7">7</button><button class="key" data-key="8">8</button><button class="key" data-key="9">9</button><button class="key op" data-key="*">×</button>
+      <button class="key" data-key="4">4</button><button class="key" data-key="5">5</button><button class="key" data-key="6">6</button><button class="key op" data-key="-">−</button>
+      <button class="key" data-key="1">1</button><button class="key" data-key="2">2</button><button class="key" data-key="3">3</button><button class="key op" data-key="+">+</button>
+      <button class="key wide" data-key="0">0</button><button class="key" data-key=".">.</button><button class="key equal" data-key="=">=</button>
+    </div></div></div>
+  </section>
 
-  // Helper function to find Least Common Multiple
-  function findLCM(a, b) {
-    if (a === 0 || b === 0) return 0;
-    return (a * b) / findGCD(a, b);
-  }
+  <section class="view" id="view-history">
+    <section class="card"><div class="history-head"><div><h3>Calculation History</h3><p class="sub">Search, review or remove saved calculations.</p></div><div class="search"><input id="historySearch" type="search" placeholder="Search number or type..."></div></div><div class="actions" style="margin:0 0 14px"><button class="secondary" id="clearHistory">Clear all history</button></div><div class="table-wrap"><table><thead><tr><th>Type</th><th>First number</th><th>Second number</th><th>Answer</th><th>Date</th><th>Action</th></tr></thead><tbody id="historyBody"></tbody></table></div></section>
+  </section>
 
-  // 1. Initialize global count variable (fallback to 0 if not set in localStorage)
-  let count = parseInt(localStorage.getItem('calculationCount')) || 0;
-
-  const btn = document.querySelector('.button');
-  const countDisplay = document.getElementById('people-count');
-  const tableBody = document.querySelector('table'); // Target your table to append entries
-
-  // Function to update the visible count on the webpage
-  function updateCountUI() {
-    if (countDisplay) {
-      countDisplay.textContent = `Total Saved Calculations: ${count}`;
-    }
-  }
-
-  // Initialize UI Text on load
-  updateCountUI();
-
-  btn.addEventListener('click', async (e) => {
-    e.preventDefault();
-    
-    const num1 = parseInt(document.querySelector('.person-name').value.trim());
-    const num2 = parseInt(document.querySelector('.person-age').value.trim());
-    
-    if (isNaN(num1) || isNaN(num2)) {
-      showalert("Please Entry Both's Values");
-      return;
-    }
-
-    // 2. Calculate LCM result
-    let result = findLCM(num1, num2);
-
-    // 3. Increment our calculation tracker count
-    count++;
-
-    // 4. Construct the structured JSON answer object including the current count
-    let obj = {
-      id: count,
-      val1: num1,
-      val2: num2,  
-      result: result
-    };
-    
-    // 5. Save the updated count and the answer JSON object back to localStorage safely
-    localStorage.setItem('calculationCount', count);
-    localStorage.setItem(`ans${count}`, JSON.stringify(obj));
-
-    // 6. Update the counter element inside your template layout
-    updateCountUI();
-
-    // 7. Inject the new entry visually into your table template structure
-    const newRow = document.createElement('tr');
-    newRow.innerHTML = `
-      <td>${count}</td>
-      <td>${num1}</td>
-      <td>${num2}</td>
-      <td class="person-name">${result}</td>
-      <td><button class="delete-button" onclick="localStorage.removeItem('ans${count}'); this.closest('tr').remove();">Delete</button></td>
-    `;
-    tableBody.appendChild(newRow);
-
-    // 8. Fire your system alert
-    showalert(`This LCM of ${num1} and ${num2} is ${result}`);
-
-    // Clear input fields for next entry
-    document.querySelector('.person-name').value = '';
-    document.querySelector('.person-age').value = '';
-  });
+  <section class="view" id="view-about">
+    <section class="card about-card"><div class="profile"><div class="avatar">TD</div><div><h2>About MathDesk</h2><p>A simple and useful mathematics workspace</p></div></div><p class="about-copy">MathDesk brings essential math tools together in one clean, responsive place. Calculate LCM and HCF, solve everyday arithmetic, and revisit your previous calculations whenever you need them. Your calculation history is stored locally in your browser using LocalStorage.</p><div class="feature-list"><div class="feature"><b>LCM & HCF</b><p>Calculate the Least Common Multiple and Highest Common Factor of two whole numbers.</p></div><div class="feature"><b>Basic Calculator</b><p>Perform addition, subtraction, multiplication, division and percentage calculations.</p></div><div class="feature"><b>Local history</b><p>Your saved calculation history stays in this browser on this device.</p></div><div class="feature"><b>Responsive design</b><p>Use MathDesk on desktop, tablet or mobile screens.</p></div></div><div style="margin-top:24px;border-top:1px solid var(--line);padding-top:18px"><div class="result-label">CREATOR</div><div style="font-size:18px;font-weight:850;margin-top:5px">Made by Tayyab Developer</div><p class="sub">Designed with care for learning and everyday calculations.</p></div></section>
+  </section>
+</main>
+</div>
+<div class="toast" id="toast" role="status"></div>
+<script>
+(() => {
+ const STORAGE_KEY='mathdesk_calculation_history_v1';
+ const $=id=>document.getElementById(id);
+ let history=[];
+ try{const saved=JSON.parse(localStorage.getItem(STORAGE_KEY)||'[]');history=Array.isArray(saved)?saved:[]}catch{history=[]}
+ $('year').textContent=new Date().getFullYear();
+ const titles={lcm:'LCM & HCF Calculator',basic:'Basic Calculator',history:'Calculation History',about:'About MathDesk'};
+ function notify(message){const t=$('toast');t.textContent=message;t.classList.add('show');clearTimeout(notify.timer);notify.timer=setTimeout(()=>t.classList.remove('show'),2300)}
+ function persist(){try{localStorage.setItem(STORAGE_KEY,JSON.stringify(history))}catch{notify('Storage is unavailable in this browser.')}}
+ function gcd(a,b){a=Math.abs(a);b=Math.abs(b);while(b){[a,b]=[b,a%b]}return a}
+ function lcm(a,b){if(a===0||b===0)return 0;return Math.abs((a/gcd(a,b))*b)}
+ function validInteger(value){return value!==''&&Number.isSafeInteger(Number(value))&&Number(value)>=0}
+ function save(type,a,b,result){history.unshift({id:(crypto.randomUUID?crypto.randomUUID():String(Date.now())+Math.random()),type,a,b,result,date:new Date().toISOString()});history=history.slice(0,500);persist();render();notify(type+' calculation saved.')}
+ function fmtDate(iso){const d=new Date(iso);return Number.isNaN(d.getTime())?'—':d.toLocaleString([], {dateStyle:'medium',timeStyle:'short'})}
+ function row(item){return `<tr><td><span class="kind">${item.type}</span></td><td>${item.a}</td><td>${item.b}</td><td><b>${item.result}</b></td><td>${fmtDate(item.date)}</td><td><button class="delete" data-delete="${item.id}">Delete</button></td></tr>`}
+ function fillTable(target,items){$(target).innerHTML=items.length?items.map(row).join(''):`<tr><td colspan="6" class="empty">No calculations saved yet.</td></tr>`}
+ function render(){const lc=history.filter(x=>x.type==='LCM').length,hc=history.filter(x=>x.type==='HCF').length;$('totalCount').textContent=history.length;$('lcmCount').textContent=lc;$('hcfCount').textContent=hc;fillTable('recentBody',history.slice(0,5));const q=($('historySearch')?.value||'').trim().toLowerCase();fillTable('historyBody',history.filter(x=>[x.type,x.a,x.b,x.result].some(v=>String(v).toLowerCase().includes(q))))}
+ function showView(name){document.querySelectorAll('.view').forEach(v=>v.classList.toggle('active',v.id==='view-'+name));document.querySelectorAll('[data-view]').forEach(b=>b.classList.toggle('active',b.dataset.view===name));$('pageTitle').textContent=titles[name];$('crumb').textContent=titles[name];$('sidebar').classList.remove('open');if(name==='history')render()}
+ document.querySelectorAll('[data-view]').forEach(b=>b.addEventListener('click',()=>showView(b.dataset.view)));
+ $('menuBtn').addEventListener('click',()=>$('sidebar').classList.toggle('open'));
+ $('seeAll').addEventListener('click',()=>showView('history'));
+ $('gcdForm').addEventListener('submit',e=>{e.preventDefault();const av=$('num1').value,bv=$('num2').value;if(!validInteger(av)||!validInteger(bv)){notify('Enter two whole numbers (zero or greater).');return}const a=Number(av),b=Number(bv);if(a===0&&b===0){notify('Please enter at least one number greater than zero.');return}const h=gcd(a,b),l=lcm(a,b);$('lcmValue').textContent=l.toLocaleString();$('hcfValue').textContent=h.toLocaleString();$('gcdResult').classList.add('show');save('LCM',a,b,l);save('HCF',a,b,h)});
+ $('gcdForm').addEventListener('reset',()=>setTimeout(()=>$('gcdResult').classList.remove('show'),0));
+ document.addEventListener('click',e=>{const b=e.target.closest('[data-delete]');if(!b)return;history=history.filter(x=>x.id!==b.dataset.delete);persist();render();notify('Calculation deleted.')});
+ $('historySearch').addEventListener('input',render);
+ $('clearHistory').addEventListener('click',()=>{if(!history.length){notify('History is already empty.');return}if(confirm('Delete all saved calculations from this browser?')){history=[];persist();render();notify('All history cleared.')}});
+ // A small arithmetic parser: only numeric tokens and supported operators are accepted.
+ let expression='',justEvaluated=false;
+ function updateDisplay(value){$('calcDisplay').value=value||'0'}
+ function calculateExpression(expr){if(!/^[0-9+\-*/%.() ]+$/.test(expr))throw Error('Invalid expression');const tokens=expr.match(/(?:\d+\.?\d*|\.\d+|[+\-*/%()]|\s+)/g)||[];if(tokens.join('')!==expr)throw Error('Invalid expression');const result=Function('"use strict";return ('+expr.replace(/%/g,'/100')+')')();if(!Number.isFinite(result))throw Error('Cannot divide by zero');return Number.parseFloat(result.toPrecision(12))}
+ $('calcKeys').addEventListener('click',e=>{const key=e.target.closest('[data-key]')?.dataset.key;if(!key)return;if(key==='AC'){expression='';justEvaluated=false;updateDisplay('0');return}if(key==='DEL'){expression=expression.slice(0,-1);justEvaluated=false;updateDisplay(expression);return}if(key==='='){if(!expression)return;try{expression=String(calculateExpression(expression));updateDisplay(expression);justEvaluated=true}catch{updateDisplay('Error');expression='';justEvaluated=true}return}if(justEvaluated&&!'+-*/%'.includes(key))expression='';justEvaluated=false;expression+=key;updateDisplay(expression)});
+ render();
+})();
 </script>
-
 </body>
-
 </html>
