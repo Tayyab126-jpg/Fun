@@ -30,8 +30,16 @@
     history.unshift({ id: Date.now() + Math.random().toString(16).slice(2), tool, expression: String(expression), result: String(result), date: new Date().toISOString() });
     saveHistory();
   }
-  function gcd(a, b) { a = Math.abs(a); b = Math.abs(b); while (b) [a, b] = [b, a % b]; return a; }
-  function lcm(a, b) { return a === 0 || b === 0 ? 0 : Math.abs(a / gcd(a, b) * b); }
+  function gcdBigInt(a, b) {
+    a = a < 0n ? -a : a; b = b < 0n ? -b : b;
+    while (b) [a, b] = [b, a % b];
+    return a;
+  }
+  function lcmBigInt(a, b) {
+    if (a === 0n || b === 0n) return 0n;
+    return (a / gcdBigInt(a, b)) * (b < 0n ? -b : b);
+  }
+  function formatBigInt(value) { return value.toLocaleString("en-US"); }
   function validIntegerList(raw) {
     const parts = raw.trim().split(/[,\s]+/).filter(Boolean);
     if (parts.length < 2 || parts.length > 30 || parts.some(v => !/^\d+$/.test(v))) throw new Error("Enter 2–30 positive whole numbers, separated by commas or spaces.");
@@ -65,11 +73,13 @@
   // Theme
   function setTheme(theme) {
     document.documentElement.dataset.theme = theme;
-    localStorage.setItem(THEME_KEY, theme);
+    try { localStorage.setItem(THEME_KEY, theme); } catch { /* Theme still works for this session. */ }
     $("themeToggle").innerHTML = `<i data-lucide="${theme === "dark" ? "sun" : "moon"}"></i>`;
     if (window.lucide) lucide.createIcons();
   }
-  setTheme(localStorage.getItem(THEME_KEY) || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light"));
+  let savedTheme = null;
+  try { savedTheme = localStorage.getItem(THEME_KEY); } catch { /* Storage may be disabled. */ }
+  setTheme(savedTheme || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light"));
   $("themeToggle").addEventListener("click", () => setTheme(document.documentElement.dataset.theme === "dark" ? "light" : "dark"));
 
   // Dashboard
@@ -97,9 +107,10 @@
   $("lcmButton").addEventListener("click", () => {
     try {
       const nums = validIntegerList($("numberInput").value);
-      const h = nums.reduce(gcd), l = nums.reduce(lcm);
-      showResult("numberResult", `<div class="result-box"><div class="result-label">YOUR RESULTS</div><div class="result-pair"><div><small>Least common multiple · LCM</small><strong>${format(l)}</strong></div><div><small>Greatest common divisor · HCF</small><strong>${format(h)}</strong></div></div><p>Numbers: ${nums.join(", ")}</p></div>`);
-      saveAndToast("LCM & HCF", nums.join(", "), `LCM ${l} · HCF ${h}`);
+      const bigNums = nums.map(BigInt);
+      const h = bigNums.reduce(gcdBigInt), l = bigNums.reduce(lcmBigInt);
+      showResult("numberResult", `<div class="result-box"><div class="result-label">YOUR RESULTS</div><div class="result-pair"><div><small>Least common multiple · LCM</small><strong>${formatBigInt(l)}</strong></div><div><small>Greatest common divisor · HCF</small><strong>${formatBigInt(h)}</strong></div></div><p>Numbers: ${nums.join(", ")}</p></div>`);
+      saveAndToast("LCM & HCF", nums.join(", "), `LCM ${l.toString()} · HCF ${h.toString()}`);
     } catch (err) { showResult("numberResult", `<p class="error-message">${escapeHTML(err.message)}</p>`); }
   });
   $("numberClear").addEventListener("click", () => { $("numberInput").value = ""; $("numberResult").innerHTML = `<div class="result-placeholder"><i data-lucide="calculator"></i><span>Your results will appear here.</span></div>`; if(window.lucide)lucide.createIcons(); });
@@ -134,17 +145,26 @@
 
   // Fraction arithmetic
   $("fractionButton").addEventListener("click",()=>{
-    const vals=["fracA","fracB","fracC","fracD"].map(readNum);
-    const [a,b,c,d]=vals,op=$("fracOperator").value;
-    if(vals.some(v=>!Number.isInteger(v))) { $("fractionResult").innerHTML=`<p class="error-message">Use whole numbers for fraction numerators and denominators.</p>`;return; }
-    if(b===0||d===0){$("fractionResult").innerHTML=`<p class="error-message">A denominator cannot be zero.</p>`;return;}
-    if(op==="/"&&c===0){$("fractionResult").innerHTML=`<p class="error-message">Cannot divide by a fraction equal to zero.</p>`;return;}
-    let n,den;
-    if(op==="+"){n=a*d+c*b;den=b*d;} else if(op==="-"){n=a*d-c*b;den=b*d;} else if(op==="*"){n=a*c;den=b*d;} else {n=a*d;den=b*c;}
-    if(den<0){n=-n;den=-den;} const divisor=gcd(n,den);n/=divisor;den/=divisor;
-    const decimal=n/den, resultText=`${n}/${den} (${format(decimal)})`;
-    $("fractionResult").innerHTML=`<div class="fraction-answer"><div class="fraction-large">${n}<br>―<br>${den}</div><div><strong>Simplified result</strong><p>${format(decimal)} as a decimal</p><p>${escapeHTML(`${a}/${b} ${op} ${c}/${d}`)}</p></div></div>`;
-    saveAndToast("Fraction calculator",`${a}/${b} ${op} ${c}/${d}`,resultText);
+    try {
+      const raw = ["fracA","fracB","fracC","fracD"].map(id => $(id).value.trim());
+      if (raw.some(v => !/^[+-]?\\d+$/.test(v))) throw new Error("Use whole numbers for fraction numerators and denominators.");
+      let [a,b,c,d] = raw.map(BigInt);
+      const op=$("fracOperator").value;
+      if(b===0n||d===0n) throw new Error("A denominator cannot be zero.");
+      if(op==="/"&&c===0n) throw new Error("Cannot divide by a fraction equal to zero.");
+      let n,den;
+      if(op==="+"){n=a*d+c*b;den=b*d;}
+      else if(op==="-"){n=a*d-c*b;den=b*d;}
+      else if(op==="*"){n=a*c;den=b*d;}
+      else {n=a*d;den=b*c;}
+      if(den<0n){n=-n;den=-den;}
+      const divisor=gcdBigInt(n,den); n/=divisor; den/=divisor;
+      const decimal=Number(n)/Number(den);
+      const decimalText=Number.isFinite(decimal) ? format(decimal) : "Too large to display as a decimal";
+      const resultText=`${n}/${den} (${decimalText})`;
+      $("fractionResult").innerHTML=`<div class="fraction-answer"><div class="fraction-large">${n.toString()}<br>―<br>${den.toString()}</div><div><strong>Simplified result</strong><p>${decimalText} as a decimal</p><p>${escapeHTML(`${a}/${b} ${op} ${c}/${d}`)}</p></div></div>`;
+      saveAndToast("Fraction calculator",`${a}/${b} ${op} ${c}/${d}`,resultText);
+    } catch(e) { $("fractionResult").innerHTML=`<p class="error-message">${escapeHTML(e.message)}</p>`; }
   });
 
   // Safe expression evaluator: tokenize and parse; never uses eval().
@@ -207,6 +227,23 @@
     else if(btn.dataset.value)insertCalc(btn.dataset.value);
   });
   document.querySelectorAll(".function-grid button").forEach(b=>b.addEventListener("click",()=>insertCalc(b.dataset.value)));
+  async function copyText(value) {
+    try {
+      if (navigator.clipboard && window.isSecureContext) await navigator.clipboard.writeText(String(value));
+      else {
+        const field=document.createElement("textarea"); field.value=String(value);
+        field.style.position="fixed"; field.style.opacity="0"; document.body.appendChild(field);
+        field.select(); const copied=document.execCommand("copy"); field.remove();
+        if(!copied) throw new Error("Clipboard unavailable");
+      }
+      toast("Copied to clipboard.");
+    } catch { toast("Copy is unavailable in this browser."); }
+  }
+  $("copyCalcResult").addEventListener("click",()=>{
+    const value=$("calcResult").textContent.trim();
+    if(!value || value==="0" && !$("calcExpression").textContent.includes("=")) { toast("Calculate something first."); return; }
+    copyText(value);
+  });
   document.addEventListener("keydown",e=>{
     const active=document.activeElement,typing=active&&(active.tagName==="INPUT"||active.tagName==="TEXTAREA"||active.tagName==="SELECT");
     if(typing)return;
