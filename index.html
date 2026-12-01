@@ -5,6 +5,9 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="theme-color" content="#101126">
   <meta name="description" content="MathVerse — a clean, powerful collection of everyday math tools.">
+  <meta name="color-scheme" content="light dark">
+  <meta property="og:title" content="MathVerse — Smart Math Workspace">
+  <meta property="og:description" content="A clear, responsive workspace for everyday mathematics.">
   <title>MathVerse — Smart Math Workspace</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -87,7 +90,7 @@
           <div class="page-intro"><div class="eyebrow">CALCULATE WITH CONFIDENCE</div><h1>Scientific <span class="gradient-text">calculator.</span></h1><p class="subheading">Your everyday calculator, with a few extra tricks.</p></div>
           <div class="calculator-layout">
             <article class="panel calculator-panel">
-              <div class="calc-screen"><div class="calc-expression" id="calcExpression">Ready for your first calculation</div><div class="calc-result" id="calcResult">0</div></div>
+              <div class="calc-screen"><div class="calc-expression" id="calcExpression" aria-live="polite">Ready for your first calculation</div><div class="calc-result" id="calcResult" aria-live="polite">0</div><div class="calc-screen-actions"><button class="secondary-button" id="copyCalcResult" type="button"><i data-lucide="copy"></i> Copy result</button></div></div>
               <div class="calc-keypad" id="calcKeypad">
                 <button class="key utility" data-action="clear">AC</button><button class="key utility" data-action="delete">DEL</button><button class="key utility" data-value="(">(</button><button class="key operator" data-value=")">)</button><button class="key operator" data-value="/">÷</button>
                 <button class="key" data-value="7">7</button><button class="key" data-value="8">8</button><button class="key" data-value="9">9</button><button class="key operator" data-value="*">×</button><button class="key operator" data-value="^">xʸ</button>
